@@ -1,0 +1,29 @@
+spring:
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://localhost:5432/bloblo
+    username: junsupark
+    password: ''
+
+  flyway:
+    enabled: true
+    clean-disabled: false
+
+
+  jooq:
+    sql-dialect: postgres
+
+logging:
+  level:
+    org.flywaydb: DEBUG
+    org.springframework.boot.autoconfigure.flyway: DEBUG
+
+
+slack:
+  bot-token: ${SLACK_BOT_TOKEN}
+  channel-id: ${SLACK_CHANNEL_ID}
+  chatbot-post-url: https://slack.com/api/chat.postMessage
+
+ollama:
+  server-url: http://localhost:11434
+  model: gemini-3-flash-preview:cloud

@@ -1,0 +1,31 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: bloblo-postgres
+    ports:
+      - "2345:5432"
+    environment:
+      POSTGRES_DB: bloblo
+      POSTGRES_USER: junsupark
+      POSTGRES_PASSWORD: bloblo
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  app:
+    build:
+      context: .
+      dockerfile: dockerfile
+    container_name: bloblo-app
+    depends_on:
+      - postgres
+    ports:
+      - "8888:8888"
+    environment:
+      TZ: Asia/Seoul
+      SPRING_PROFILES_ACTIVE: docker
+      SLACK_BOT_TOKEN: ${SLACK_BOT_TOKEN}
+
+volumes:
+  pgdata:

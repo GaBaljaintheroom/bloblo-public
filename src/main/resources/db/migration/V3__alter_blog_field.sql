@@ -1,0 +1,3 @@
+ALTER TABLE blog
+ADD COLUMN source_type VARCHAR(10) NOT NULL,
+ADD COLUMN rss_url TEXT;
