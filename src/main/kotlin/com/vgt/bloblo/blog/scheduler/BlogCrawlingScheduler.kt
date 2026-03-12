@@ -17,8 +17,9 @@ class BlogCrawlingScheduler(
 ) {
     private val logger = LoggerFactory.getLogger(this::class.java)
 
+    //"0 5 7,12,18,22 * * *",
     @Scheduled(
-        cron = "0 5 7,12,18,22 * * *",
+        cron = "0 */5 * * * *",
         zone = "Asia/Seoul"
     )
     fun collectNewPosts() {
