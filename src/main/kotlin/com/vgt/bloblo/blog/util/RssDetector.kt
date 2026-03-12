@@ -34,6 +34,7 @@ class RssDetector(
         return try {
             val html = restClient.get()
                 .uri(blogUrl)
+                .header("User-Agent", "Mozilla/5.0")
                 .retrieve()
                 .body(String::class.java)
                 ?: return null

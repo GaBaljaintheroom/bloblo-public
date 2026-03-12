@@ -14,6 +14,7 @@ import org.springframework.http.HttpEntity
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpMethod
 import org.springframework.stereotype.Service
+import org.springframework.util.ObjectUtils
 import org.springframework.web.client.RestTemplate
 import org.xml.sax.InputSource
 import java.io.ByteArrayInputStream
@@ -80,12 +81,13 @@ class BlogCrawlingService(
      ========================= */
 
     private fun collectFromHtml(blogUrl: String): List<String> {
-        val document = getHtmlDocument(blogUrl)
+        val document = getHtmlDocument(blogUrl) ?: return listOf()
+
         return extractPostUrlsBySource(document, blogUrl)
     }
 
     private fun crawlAndSaveFromHtml(postUrl: String, blogId: Long) {
-        val document = getHtmlDocument(postUrl)
+        val document = getHtmlDocument(postUrl) ?: return
 
         val title = blogExtractor.extractTitle(document)
         val content = blogExtractor.extractContent(document)
@@ -178,7 +180,7 @@ class BlogCrawlingService(
         val title =
             entry.title?.trim()
                 ?: getHtmlDocument(postUrl)
-                    .let { blogExtractor.extractTitle(it) }
+                    ?.let { blogExtractor.extractTitle(it) }
 
         val rssContent =
             entry.contents.firstOrNull()?.value
@@ -190,11 +192,11 @@ class BlogCrawlingService(
                 ?.takeIf { it.length > 100 }
                 ?.let { blogExtractor.cleanTextForLLM(it) }
                 ?: run {
-                    val document = getHtmlDocument(postUrl)
+                    val document = getHtmlDocument(postUrl) ?: return
                     blogExtractor.extractContent(document)
                 }
 
-        if (title.isBlank() || content.isBlank()) {
+        if (ObjectUtils.isEmpty(title) || ObjectUtils.isEmpty(content)) {
             logger.warn(
                 "RSS 게시글 처리 skipped: 제목 또는 본문이 비어 있음 - postUrl={}",
                 postUrl
@@ -207,7 +209,7 @@ class BlogCrawlingService(
         savePost(
             blogId = blogId,
             postUrl = postUrl,
-            title = title,
+            title = title ?: "",
             content = content,
             summary = summaryResult.summary,
             durationMs = summaryResult.durationMs
@@ -269,11 +271,17 @@ class BlogCrawlingService(
        HTML 유틸
      ========================= */
 
-    private fun getHtmlDocument(url: String): Document =
-        Jsoup.connect(url)
-            .userAgent("Mozilla/5.0")
-            .timeout(5_000)
-            .get()
+    private fun getHtmlDocument(url: String): Document? {
+        return try {
+            Jsoup.connect(url)
+                .userAgent("Mozilla/5.0")
+                .timeout(5_000)
+                .get()
+        } catch (e: Exception) {
+            logger.error("HTML fetch failed: {}", url, e)
+            null
+        }
+    }
 
     private fun extractPostUrlsBySource(
         document: Document,
