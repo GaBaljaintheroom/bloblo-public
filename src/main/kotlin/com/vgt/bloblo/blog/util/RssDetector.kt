@@ -7,6 +7,7 @@ import org.springframework.web.client.RestClient
 import org.xml.sax.InputSource
 import java.io.ByteArrayInputStream
 import java.io.InputStreamReader
+import java.net.URI
 
 @Component
 class RssDetector(
@@ -17,6 +18,9 @@ class RssDetector(
      * 블로그 URL로부터 RSS URL 감지
      */
     fun detect(blogUrl: String): String? {
+
+        detectCustomFeed(blogUrl)?.let { return it }
+
         // HTML에서 <link rel="alternate"> 탐색
         detectFromHtml(blogUrl)?.let { return it }
 
@@ -25,6 +29,17 @@ class RssDetector(
 
         // 관례적인 RSS URL fallback
         return detectByConvention(blogUrl)
+    }
+
+    private fun detectCustomFeed(blogUrl: String): String? {
+        val uri = URI(blogUrl)
+
+        if (uri.host.contains("medium.com")) {
+            val path = uri.path.removePrefix("/")
+            return "https://medium.com/feed/$path"
+        }
+
+        return null;
     }
 
     /**
