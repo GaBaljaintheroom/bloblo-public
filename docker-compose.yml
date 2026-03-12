@@ -16,7 +16,7 @@ services:
   app:
     build:
       context: .
-      dockerfile: dockerfile
+      dockerfile: Dockerfile
     container_name: bloblo-app
     depends_on:
       - postgres
@@ -26,6 +26,7 @@ services:
       TZ: Asia/Seoul
       SPRING_PROFILES_ACTIVE: docker
       SLACK_BOT_TOKEN: ${SLACK_BOT_TOKEN}
+      SLACK_CHANNEL_ID: ${SLACK_CHANNEL_ID}
 
 volumes:
   pgdata:

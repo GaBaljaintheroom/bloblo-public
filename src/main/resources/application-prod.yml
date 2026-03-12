@@ -1,0 +1,30 @@
+server:
+  port: 8888
+
+spring:
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://${PGHOST}:${PGPORT}/${PGDATABASE}
+    username: ${PGUSER}
+    password: ${PGPASSWORD}
+
+  flyway:
+    enabled: true
+    clean-disabled: false
+
+  jooq:
+    sql-dialect: postgres
+
+logging:
+  level:
+    root: INFO
+    org.springframework.scheduling: DEBUG
+
+slack:
+  bot-token: ${SLACK_BOT_TOKEN}
+  channel-id: ${SLACK_CHANNEL_ID}
+  chatbot-post-url: https://slack.com/api/chat.postMessage
+
+ollama:
+  server-url: ${OLLAMA_SERVER_URL}
+  model: gemini-3-flash-preview:cloud
